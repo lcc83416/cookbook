@@ -12,7 +12,154 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="食譜筆記">
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="">
+  <link id="fav-icon" rel="icon" type="image/png" href="">
   <title>食譜筆記 Cookbook</title>
+  <script>
+    // 動態繪製 512x512 高解析度專屬 iOS 桌面捷徑圖示 (100% 單檔案零外部依賴)
+    (function generateAppIcon() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      // 1. 漸層底色 (翡翠綠 -> 深海藍綠)
+      const bgGrad = ctx.createLinearGradient(0, 0, 512, 512);
+      bgGrad.addColorStop(0, '#10b981');
+      bgGrad.addColorStop(0.55, '#059669');
+      bgGrad.addColorStop(1, '#0369a1');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // 2. 頂部柔光高光
+      const glowGrad = ctx.createRadialGradient(160, 100, 20, 256, 256, 360);
+      glowGrad.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+      glowGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = glowGrad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // 輔助函式：繪製圓角矩形
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      // 3. 底層食譜筆記本卡片陰影與外框
+      ctx.save();
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.28)';
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 14;
+      roundRect(96, 86, 320, 356, 44);
+      ctx.fillStyle = '#fffbeb'; // 溫暖米白書頁底
+      ctx.fill();
+      ctx.restore();
+
+      // 筆記本左側裝訂書背線條
+      ctx.save();
+      roundRect(96, 86, 42, 356, 20);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fill();
+      ctx.restore();
+
+      // 書頁頂部標籤書籤
+      ctx.save();
+      roundRect(336, 72, 38, 52, 10);
+      ctx.fillStyle = '#ef4444';
+      ctx.fill();
+      ctx.restore();
+
+      // 4. 繪製「一鍋到底」暖心燉鍋圖騰 (置於食譜書中央)
+      const cx = 272;
+      const cy = 290;
+
+      // 4.1 裊裊熱氣 (三道溫暖金黃蒸氣)
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 12;
+      ctx.lineCap = 'round';
+      [-45, 0, 45].forEach((offset, idx) => {
+        const sy = cy - 92 - (idx === 1 ? 10 : 0);
+        ctx.beginPath();
+        ctx.moveTo(cx + offset, sy + 24);
+        ctx.quadraticCurveTo(cx + offset - 10, sy + 12, cx + offset, sy);
+        ctx.quadraticCurveTo(cx + offset + 10, sy - 12, cx + offset, sy - 24);
+        ctx.stroke();
+      });
+
+      // 4.2 雙耳鍋把
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 16;
+      ctx.lineCap = 'round';
+      // 左鍋耳
+      ctx.beginPath();
+      ctx.moveTo(cx - 88, cy - 18);
+      ctx.lineTo(cx - 114, cy - 18);
+      ctx.stroke();
+      // 右鍋耳
+      ctx.beginPath();
+      ctx.moveTo(cx + 88, cy - 18);
+      ctx.lineTo(cx + 114, cy - 18);
+      ctx.stroke();
+
+      // 4.3 鍋蓋 (圓弧拱蓋 + 鍋鈕)
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(cx, cy - 68, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.arc(cx, cy - 30, 86, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fill();
+
+      // 4.4 鍋身 (翡翠深綠圓潤鍋底)
+      ctx.fillStyle = '#047857';
+      ctx.beginPath();
+      ctx.moveTo(cx - 90, cy - 26);
+      ctx.lineTo(cx + 90, cy - 26);
+      ctx.lineTo(cx + 76, cy + 56);
+      ctx.quadraticCurveTo(cx + 70, cy + 82, cx + 42, cy + 82);
+      ctx.lineTo(cx - 42, cy + 82);
+      ctx.quadraticCurveTo(cx - 70, cy + 82, cx - 76, cy + 56);
+      ctx.closePath();
+      ctx.fill();
+
+      // 鍋蓋與鍋身之間的高光分隔白線
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(cx - 92, cy - 26);
+      ctx.lineTo(cx + 92, cy - 26);
+      ctx.stroke();
+
+      // 4.5 鍋身微笑高光弧線
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 9;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(cx, cy + 16, 42, 0.2 * Math.PI, 0.8 * Math.PI);
+      ctx.stroke();
+
+      const dataUrl = canvas.toDataURL('image/png');
+      window.__APP_ICON_URL__ = dataUrl;
+      const appleLink = document.getElementById('apple-touch-icon');
+      const favLink = document.getElementById('fav-icon');
+      if (appleLink) appleLink.href = dataUrl;
+      if (favLink) favLink.href = dataUrl;
+
+      window.addEventListener('DOMContentLoaded', () => {
+        const headerLogoImg = document.getElementById('header-logo-img');
+        if (headerLogoImg) headerLogoImg.src = dataUrl;
+        const previewImg = document.getElementById('icon-preview-img');
+        if (previewImg) previewImg.src = dataUrl;
+      });
+    })();
+  </script>
   <style>
     :root {
       /* ☀️ 淺色模式 (Light Mode) */
@@ -109,20 +256,26 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      cursor: pointer;
     }
 
     .logo-icon {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       flex-shrink: 0;
-      background: linear-gradient(135deg, var(--primary), var(--accent));
-      color: white;
-      border-radius: 12px;
+      border-radius: 10px;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
-      font-weight: bold;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+    }
+
+    .logo-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .logo-title {
@@ -469,6 +622,46 @@
       font-size: 13px;
     }
 
+    /* 彈窗對話框 (Modal & Backdrop) */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(3px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 340px;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .modal-header {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-close {
+      cursor: pointer;
+      font-size: 20px;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -493,8 +686,10 @@
 <body>
 
   <header>
-    <div class="logo-badge">
-      <div class="logo-icon">🍳</div>
+    <div class="logo-badge" onclick="openIconModal()" title="點擊預覽 iPhone 桌面捷徑圖示">
+      <div class="logo-icon">
+        <img id="header-logo-img" alt="App Icon">
+      </div>
       <div class="logo-title">
         <span>私廚食譜筆記</span>
         <span class="logo-sub">手法順序 · 彈性配料</span>
@@ -521,6 +716,24 @@
 
     <!-- 食譜列表容器 -->
     <div id="recipeList"></div>
+  </div>
+
+  <!-- iOS 桌面圖示預覽彈窗 -->
+  <div id="icon-modal" class="modal-backdrop" style="display:none;" onclick="closeIconModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <span>📱 主畫面捷徑 Icon 預覽</span>
+        <span class="modal-close" onclick="closeIconModal()">&times;</span>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:10px; margin: 12px 0;">
+        <img id="icon-preview-img" alt="iOS Home Screen Icon" style="width:128px; height:128px; border-radius:28px; box-shadow: 0 8px 24px rgba(0,0,0,0.22);">
+        <div style="font-size:13px; font-weight:700; color:var(--text-main);">食譜筆記</div>
+        <div style="font-size:11.5px; color:var(--text-muted); line-height:1.45;">
+          在 iPhone Safari 點擊下方「分享」➔「加入主畫面」，就會自動套用此專屬圖示（零外部圖檔依賴）。
+        </div>
+      </div>
+      <button class="btn" style="width:100%; margin-top:8px; background:var(--primary); color:#fff; border:none;" onclick="closeIconModal()">太棒了</button>
+    </div>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -735,6 +948,16 @@
       toastTimer = setTimeout(() => {
         t.style.display = 'none';
       }, duration);
+    }
+
+    function openIconModal() {
+      const m = document.getElementById('icon-modal');
+      if (m) m.style.display = 'flex';
+    }
+
+    function closeIconModal() {
+      const m = document.getElementById('icon-modal');
+      if (m) m.style.display = 'none';
     }
 
     // 初始化渲染
