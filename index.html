@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <!-- 禁止雙指縮放、適配 iPhone 瀏海與底部橫條 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <!-- 禁止 iOS Safari 快取舊版本 -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <!-- iOS 全螢幕 Web App 支援 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="食譜筆記">
+  <title>食譜筆記 Cookbook</title>
+  <style>
+    :root {
+      /* ☀️ 淺色模式 (Light Mode) */
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --sub-bg: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+
+      /* 主色系 */
+      --primary: #059669;
+      --primary-light: #ecfdf5;
+      --primary-border: #a7f3d0;
+      --accent: #0284c7;
+      --accent-light: #f0f9ff;
+      --accent-border: #bae6fd;
+
+      /* 狀態色系 */
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --warning-text: #b45309;
+      --danger-bg: #fef2f2;
+      --danger-text: #b91c1c;
+
+      /* 圓角規範 */
+      --radius: 16px;
+      --radius-sm: 8px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        /* 🌙 深色模式 (Dark Mode) - 實體高對比色 */
+        --bg: #0f172a;
+        --card-bg: #1e293b;
+        --sub-bg: #0f172a;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --border: #334155;
+
+        --primary: #10b981;
+        --primary-light: #064e3b;
+        --primary-border: #047857;
+        --accent: #38bdf8;
+        --accent-light: #0c4a6e;
+        --accent-border: #0369a1;
+
+        --warning-bg: #451a03;
+        --warning-border: #78350f;
+        --warning-text: #fcd34d;
+        --danger-bg: #450a0a;
+        --danger-text: #fca5a5;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: calc(40px + env(safe-area-inset-bottom, 24px));
+    }
+
+    .container {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+
+    /* 頂部固定導覽列 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      padding-top: calc(12px + env(safe-area-inset-top, 0px));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .logo-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .logo-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .logo-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* 按鈕系統 */
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    /* 搜尋框 */
+    .search-box {
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card-bg);
+      color: var(--text-main);
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.2s ease;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    /* 膠囊分段選擇器 (器具分類) */
+    .top-segment-bar {
+      display: flex;
+      background: var(--card-bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      gap: 4px;
+    }
+
+    .segment-btn {
+      flex: 1;
+      text-align: center;
+      padding: 7px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .segment-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+    }
+
+    /* 食譜卡片 */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+
+    .recipe-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .recipe-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-appliance {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .badge-time {
+      background: var(--accent-light);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .badge-tag {
+      background: var(--sub-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .toggle-arrow {
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 4px 6px;
+      border-radius: 6px;
+      background: var(--sub-bg);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .recipe-body {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* 區塊小標題 */
+    .section-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 1. 基底與調味比例區 */
+    .base-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .base-item {
+      background: var(--sub-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .base-name {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .base-amount {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* 2. 彈性配料表 */
+    .flex-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 12px;
+      background: var(--sub-bg);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .flex-table tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .flex-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .flex-table td {
+      padding: 8px 10px;
+      vertical-align: top;
+    }
+
+    .flex-cat {
+      width: 78px;
+      font-weight: 800;
+      color: var(--text-muted);
+      white-space: nowrap;
+      border-right: 1px solid var(--border);
+    }
+
+    .flex-used {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .flex-swap {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* 3. 手法順序列表（核心動線） */
+    .flow-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .flow-step {
+      background: var(--sub-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .flow-step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .step-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .fire-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--card-bg);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .step-desc {
+      font-size: 12.5px;
+      color: var(--text-main);
+      padding-left: 24px;
+      line-height: 1.45;
+    }
+
+    .step-alert {
+      margin-top: 6px;
+      margin-left: 24px;
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .alert-warn {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--warning-text);
+    }
+
+    .alert-tip {
+      background: var(--accent-light);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 22px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 9999;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      display: none;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-badge">
+      <div class="logo-icon">🍳</div>
+      <div class="logo-title">
+        <span>私廚食譜筆記</span>
+        <span class="logo-sub">手法順序 · 彈性配料</span>
+      </div>
+    </div>
+    <button class="btn" style="padding:4px 8px; font-size:10px; border-color:var(--primary); color:var(--primary);" onclick="forceUpdateApp()" title="免刪桌面捷徑，更新最新食譜">
+      🔄 更新
+    </button>
+  </header>
+
+  <div class="container">
+    <!-- 搜尋列 -->
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="🔍 搜尋食譜名稱、食材（如：豆腐、燕麥、味噌）..." oninput="renderRecipes()">
+    </div>
+
+    <!-- 器具篩選列 -->
+    <div class="top-segment-bar">
+      <div class="segment-btn active" onclick="filterAppliance('all', this)">全部</div>
+      <div class="segment-btn" onclick="filterAppliance('電陶爐', this)">🔥 電陶爐</div>
+      <div class="segment-btn" onclick="filterAppliance('氣炸鍋', this)">🌪️ 氣炸鍋</div>
+      <div class="segment-btn" onclick="filterAppliance('電鍋', this)">♨️ 電鍋</div>
+    </div>
+
+    <!-- 食譜列表容器 -->
+    <div id="recipeList"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ==========================================
+    // 📚 食譜資料庫 (未來對話敲定新食譜直接寫入此處)
+    // ==========================================
+    const RECIPES = [
+      {
+        id: 'r001',
+        title: '味噌豆乳滑蛋燕麥粥',
+        appliance: '電陶爐',
+        time: '約 5 分鐘',
+        tags: ['一鍋到底', '平日快手'],
+        // 固定基底與調味比例
+        baseRatio: [
+          { name: '大燕麥片', amount: '3~4 湯匙 (35g)' },
+          { name: '水 (煮底用)', amount: '150 ml' },
+          { name: '無糖豆漿', amount: '150 ml' },
+          { name: '味噌', amount: '1 湯匙 (15g)' },
+          { name: '醬油 (抓醃去腥)', amount: '1 小茶匙' },
+          { name: '黑胡椒粉', amount: '起鍋大量' }
+        ],
+        // 彈性配料位（依現有食材自由替換）
+        flexIngredients: [
+          {
+            category: '蛋白質',
+            used: '鯛魚片 (半~1片)、火鍋豆腐 (半盒)、雞蛋 (1顆)',
+            swap: '可依現有替換：雞胸/里肌片、蝦仁'
+          },
+          {
+            category: '菇類鮮味',
+            used: '杏鮑菇 (1小根切丁)',
+            swap: '選 1 種即可（亦可換蘑菇、鴻喜菇）'
+          },
+          {
+            category: '葉菜類',
+            used: '山茼蒿 (1整把)',
+            swap: '可依現有替換：菠菜、小白菜、青江菜'
+          }
+        ],
+        // 核心手法順序（一目了然的火候與先後順序）
+        steps: [
+          {
+            title: '魚片抓醃去腥',
+            fire: '備料先做',
+            desc: '鯛魚切薄片，加 <b>1 小茶匙醬油</b> 抓勻靜置 3 分鐘。'
+          },
+          {
+            title: '水煮燕麥與菇底',
+            fire: '中火 · 2 分鐘',
+            desc: '鍋入 <b>150ml 水 ＋ 燕麥片 ＋ 杏鮑菇丁</b>，煮滾維持 1.5 分鐘，逼出菇甜與燕麥稠度。'
+          },
+          {
+            title: '下豆漿與豆腐',
+            fire: '轉小火 · 1 分鐘',
+            desc: '倒入 <b>150ml 無糖豆漿 ＋ 豆腐丁</b> 拌勻溫煮。',
+            warn: '豆漿下鍋切勿大滾，微溫煮才不結塊或溢鍋。'
+          },
+          {
+            title: '融味噌與燜熟魚片',
+            fire: '微火 · 1.5 分鐘',
+            desc: '舀一勺熱湯在湯匙內化開 <b>1 湯匙味噌</b> 攪入鍋；平鋪放入 <b>鯛魚片</b> 浸湯微火燜至變白熟透。'
+          },
+          {
+            title: '滑蛋與青菜收尾',
+            fire: '微火 · 30 秒',
+            desc: '沿鍋緣淋入 <b>蛋液</b> 靜置 5 秒推成蛋花；鋪上 <b>山茼蒿</b> 浸湯 20~30 秒變翠綠即關火，撒 <b>黑胡椒</b> 起鍋。'
+          }
+        ]
+      }
+    ];
+
+    let currentAppliance = 'all';
+    // 預設展開第一道食譜，方便直接檢視版面
+    let expandedIds = new Set(['r001']);
+
+    function filterAppliance(app, el) {
+      currentAppliance = app;
+      document.querySelectorAll('.segment-btn').forEach(btn => btn.classList.remove('active'));
+      if (el) el.classList.add('active');
+      renderRecipes();
+    }
+
+    function toggleRecipe(id) {
+      if (expandedIds.has(id)) {
+        expandedIds.delete(id);
+      } else {
+        expandedIds.add(id);
+      }
+      renderRecipes();
+    }
+
+    function renderRecipes() {
+      const container = document.getElementById('recipeList');
+      const keyword = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+
+      const filtered = RECIPES.filter(r => {
+        const matchApp = currentAppliance === 'all' || r.appliance === currentAppliance;
+        if (!matchApp) return false;
+        if (!keyword) return true;
+        const haystack = [
+          r.title,
+          r.appliance,
+          ...(r.tags || []),
+          ...r.baseRatio.map(b => b.name),
+          ...r.flexIngredients.map(f => f.used + ' ' + f.swap)
+        ].join(' ').toLowerCase();
+        return haystack.includes(keyword);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card empty-state">目前沒有符合條件的食譜</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => {
+        const isOpen = expandedIds.has(r.id);
+        return `
+          <div class="card">
+            <div class="recipe-header" onclick="toggleRecipe('${r.id}')">
+              <div>
+                <div class="recipe-title">${r.title}</div>
+                <div class="badge-row">
+                  <span class="badge badge-appliance">🔥 ${r.appliance}</span>
+                  <span class="badge badge-time">⏱️ ${r.time}</span>
+                  ${(r.tags || []).map(t => `<span class="badge badge-tag">${t}</span>`).join('')}
+                </div>
+              </div>
+              <div class="toggle-arrow">${isOpen ? '收合 ▲' : '展開 ▼'}</div>
+            </div>
+
+            ${isOpen ? `
+              <div class="recipe-body">
+                <!-- 1. 基底與調味比例 -->
+                <div class="section-label">🥣 固定基底與調味比例</div>
+                <div class="base-grid">
+                  ${r.baseRatio.map(b => `
+                    <div class="base-item">
+                      <span class="base-name">${b.name}</span>
+                      <span class="base-amount">${b.amount}</span>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <!-- 2. 彈性配料 -->
+                <div class="section-label">🥬 彈性配料（依現有食材自由換）</div>
+                <table class="flex-table">
+                  <tbody>
+                    ${r.flexIngredients.map(f => `
+                      <tr>
+                        <td class="flex-cat">${f.category}</td>
+                        <td>
+                          <div class="flex-used">${f.used}</div>
+                          ${f.swap ? `<span class="flex-swap">💡 ${f.swap}</span>` : ''}
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+
+                <!-- 3. 手法順序 -->
+                <div class="section-label">🍳 手法順序（下鍋先後與火候）</div>
+                <div class="flow-list">
+                  ${r.steps.map((s, idx) => `
+                    <div class="flow-step">
+                      <div class="flow-step-head">
+                        <div class="step-title">
+                          <span class="step-num">${idx + 1}</span>
+                          <span>${s.title}</span>
+                        </div>
+                        <span class="fire-tag">${s.fire}</span>
+                      </div>
+                      <div class="step-desc">${s.desc}</div>
+                      ${s.warn ? `<div class="step-alert alert-warn">⚠️ ${s.warn}</div>` : ''}
+                      ${s.tip ? `<div class="step-alert alert-tip">💡 ${s.tip}</div>` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 免刪桌面捷徑一鍵更新
+    async function forceUpdateApp() {
+      showToast('🔄 正在更新至最新版食譜...');
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        await fetch(window.location.pathname + '?_t=' + Date.now(), { cache: 'no-store' });
+      } catch (e) {
+        console.warn('Cache refresh bypassed', e);
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.set('v', Date.now());
+      window.location.replace(url.toString());
+    }
+
+    let toastTimer = null;
+    function showToast(msg, duration = 2200) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.style.display = 'none';
+      }, duration);
+    }
+
+    // 初始化渲染
+    renderRecipes();
+  </script>
+</body>
+</html>
