@@ -1172,8 +1172,8 @@
     ];
 
     let currentAppliance = 'all';
-    // 預設展開食譜，方便直接檢視版面
-    let expandedIds = new Set(['r001', 'r002']);
+    // 預設全部收合，點擊標題再展開查看
+    let expandedIds = new Set();
 
     function filterAppliance(app, el) {
       currentAppliance = app;
