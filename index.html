@@ -396,13 +396,14 @@
     }
 
     .recipe-thumb {
-      width: 58px;
-      height: 58px;
-      border-radius: 12px;
+      width: 84px;
+      height: 84px;
+      border-radius: 14px;
       object-fit: cover;
       flex-shrink: 0;
       border: 1px solid var(--border);
       background: var(--sub-bg);
+      cursor: zoom-in;
     }
 
     .recipe-title {
@@ -751,6 +752,19 @@
         </div>
       </div>
       <button class="btn" style="width:100%; margin-top:8px; background:var(--primary); color:#fff; border:none;" onclick="closeIconModal()">太棒了</button>
+    </div>
+  </div>
+
+  <!-- 成品圖放大預覽彈窗 -->
+  <div id="thumb-modal" class="modal-backdrop" style="display:none;" onclick="closeThumbModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <span id="thumb-modal-title">成品圖預覽</span>
+        <span class="modal-close" onclick="closeThumbModal()">&times;</span>
+      </div>
+      <div style="margin: 8px 0;">
+        <img id="thumb-modal-img" alt="成品圖" style="width:100%; max-width:300px; border-radius:16px; display:block; margin:0 auto; border:1px solid var(--border);">
+      </div>
     </div>
   </div>
 
@@ -1239,13 +1253,12 @@
           <div class="card">
             <div class="recipe-header" onclick="toggleRecipe('${r.id}')">
               <div class="recipe-header-main">
-                ${r.thumb ? `<img class="recipe-thumb" src="${r.thumb}" alt="${r.title}">` : ''}
+                ${r.thumb ? `<img class="recipe-thumb" src="${r.thumb}" alt="${r.title}" onclick="event.stopPropagation(); openThumbModal('${r.id}')">` : ''}
                 <div style="min-width:0;">
                   <div class="recipe-title">${r.title}</div>
                   <div class="badge-row">
                     <span class="badge badge-appliance">🔥 ${r.appliance}</span>
                     <span class="badge badge-time">⏱️ ${r.time}</span>
-                    ${(r.tags || []).map(t => `<span class="badge badge-tag">${t}</span>`).join('')}
                   </div>
                 </div>
               </div>
@@ -1304,6 +1317,20 @@
           </div>
         `;
       }).join('');
+    }
+
+    function openThumbModal(id) {
+      const r = RECIPES.find(x => x.id === id);
+      if (!r || !r.thumb) return;
+      document.getElementById('thumb-modal-title').textContent = r.title;
+      document.getElementById('thumb-modal-img').src = r.thumb;
+      document.getElementById('thumb-modal').style.display = 'flex';
+    }
+
+    function closeThumbModal(e) {
+      if (!e || e.target.id === 'thumb-modal') {
+        document.getElementById('thumb-modal').style.display = 'none';
+      }
     }
 
     // 免刪桌面捷徑一鍵更新
